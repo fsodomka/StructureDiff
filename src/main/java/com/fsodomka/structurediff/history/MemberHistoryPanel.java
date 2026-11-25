@@ -109,7 +109,7 @@ final class MemberHistoryPanel extends JPanel implements Disposable {
 		this.keyPath = initialKeyPath;
 		diff = DiffManager.getInstance().createRequestPanel(project, this, null);
 		// tool window tabs are disposed after the project's line status trackers, which warn about diff editors still open
-		project.getMessageBus().connect(this).subscribe(ProjectCloseListener.TOPIC, new ProjectCloseListener() {
+		ApplicationManager.getApplication().getMessageBus().connect(this).subscribe(ProjectCloseListener.TOPIC, new ProjectCloseListener() {
 			@Override
 			public void projectClosing(@NotNull Project closing) {
 				if (closing == project) {

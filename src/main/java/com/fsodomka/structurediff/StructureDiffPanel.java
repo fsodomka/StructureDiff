@@ -24,6 +24,7 @@ import com.intellij.ide.DefaultTreeExpander;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.util.messages.MessageBusConnection;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.fileEditor.FileEditor;
@@ -340,7 +341,8 @@ final class StructureDiffPanel extends SimpleToolWindowPanel implements Disposab
 			treemap.repaint();
 		}), this);
 		source.subscribe(this::scheduleRefresh, this);
-		project.getMessageBus().connect(this).<ReviewFindingsListener>subscribe(ReviewFindingsListener.TOPIC, () -> {
+		MessageBusConnection connection = project.getMessageBus().connect(this);
+		connection.<ReviewFindingsListener>subscribe(ReviewFindingsListener.TOPIC, () -> {
 			if (showing) {
 				signals.updateFindings();
 			}
@@ -348,7 +350,7 @@ final class StructureDiffPanel extends SimpleToolWindowPanel implements Disposab
 				stale = true;
 			}
 		});
-		project.getMessageBus().connect(this).<EditReasonsListener>subscribe(EditReasonsListener.TOPIC, () -> {
+		connection.<EditReasonsListener>subscribe(EditReasonsListener.TOPIC, () -> {
 			if (showing) {
 				signals.updateReasons();
 			}
@@ -357,7 +359,7 @@ final class StructureDiffPanel extends SimpleToolWindowPanel implements Disposab
 			}
 		});
 		// reasons are placed on members by PSI, which indexing withholds: place them again once it ends
-		project.getMessageBus().connect(this).subscribe(DumbService.DUMB_MODE, new DumbService.DumbModeListener() {
+		connection.subscribe(DumbService.DUMB_MODE, new DumbService.DumbModeListener() {
 			@Override
 			public void exitDumbMode() {
 				if (showing) {
@@ -370,7 +372,7 @@ final class StructureDiffPanel extends SimpleToolWindowPanel implements Disposab
 		});
 		ApplicationManager.getApplication().getMessageBus().connect(this)
 				.<StructureDiffSettings.DiagnosticLevelsListener>subscribe(StructureDiffSettings.DiagnosticLevelsListener.TOPIC, this::diagnosticsChanged);
-		project.getMessageBus().connect(this).subscribe(DaemonCodeAnalyzer.DAEMON_EVENT_TOPIC, new DaemonCodeAnalyzer.DaemonListener() {
+		connection.subscribe(DaemonCodeAnalyzer.DAEMON_EVENT_TOPIC, new DaemonCodeAnalyzer.DaemonListener() {
 			@Override
 			public void daemonFinished(@NotNull Collection<? extends FileEditor> fileEditors) {
 				if (fileEditors.stream().anyMatch(editor -> editor.getFile() != null && isShownFile(editor.getFile()))) {
@@ -378,7 +380,7 @@ final class StructureDiffPanel extends SimpleToolWindowPanel implements Disposab
 				}
 			}
 		});
-		project.getMessageBus().connect(this).subscribe(FileEditorManagerListener.FILE_EDITOR_MANAGER, new FileEditorManagerListener() {
+		connection.subscribe(FileEditorManagerListener.FILE_EDITOR_MANAGER, new FileEditorManagerListener() {
 			@Override
 			public void fileOpened(@NotNull FileEditorManager source, @NotNull VirtualFile file) {
 				if (isShownFile(file)) {

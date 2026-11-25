@@ -144,6 +144,13 @@ public final class EditReasonsService implements Disposable {
 	 * the snapshot doesn't change only moves the caret, as its grey pencil. EDT.
 	 */
 	public void showReason(Anchored target) {
+		// Swing mouse listeners run without the platform lock since 2025.1, and RangeMarker.getDocument() needs read access;
+		// an invokeLater runnable has it
+		ApplicationManager.getApplication().invokeLater(() -> showReasonLocked(target), ModalityState.defaultModalityState(),
+				project.getDisposed());
+	}
+
+	private void showReasonLocked(Anchored target) {
 		RangeMarker marker = target.marker();
 		VirtualFile file = target.file();
 		if (marker == null || !marker.isValid() || file == null || !file.isValid()) {

@@ -3,6 +3,8 @@ package com.fsodomka.structurediff.review;
 import com.fsodomka.structurediff.diff.MemberLocator;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.editor.Document;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.util.Computable;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.progress.ProcessCanceledException;
 import com.intellij.openapi.project.Project;
@@ -63,7 +65,9 @@ public final class FindingMembers {
 			}
 			VirtualFile file = placement.file();
 			String path = file != null ? file.getPath() : placement.root().getPath() + "/" + placement.finding().path();
-			Document document = file == null ? null : FileDocumentManager.getInstance().getDocument(file);
+			Document document = file == null ? null
+						: ApplicationManager.getApplication().runReadAction(
+								(Computable<Document>) () -> FileDocumentManager.getInstance().getDocument(file));
 			int offset = document == null ? -1 : offset(placement, document);
 			targets.add(new Target(placement.finding(), path, file, document == null ? null : document.getImmutableCharSequence(), offset));
 		}

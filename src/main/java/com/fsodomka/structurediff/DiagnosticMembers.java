@@ -9,6 +9,8 @@ import com.intellij.icons.AllIcons;
 import com.intellij.lang.annotation.HighlightSeverity;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.editor.Document;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.util.Computable;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.progress.ProcessCanceledException;
@@ -74,7 +76,9 @@ final class DiagnosticMembers {
 		List<Target> targets = new ArrayList<>();
 		for (FileDiff fileDiff : files) {
 			VirtualFile file = fileDiff.status() == FileStatus.DELETED ? null : open.get(fileDiff.path());
-			Document document = file == null ? null : FileDocumentManager.getInstance().getDocument(file);
+			Document document = file == null ? null
+					: ApplicationManager.getApplication().runReadAction(
+							(Computable<Document>) () -> FileDocumentManager.getInstance().getDocument(file));
 			if (document != null) {
 				targets.add(new Target(fileDiff.path(), file, document, document.getImmutableCharSequence()));
 			}

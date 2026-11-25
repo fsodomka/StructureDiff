@@ -118,6 +118,11 @@ public class ReviewFindingsPanelTest extends BasePlatformTestCase {
 		return paths == null ? List.of() : Arrays.stream(paths).map(path -> findingOf(path).ruleId()).toList();
 	}
 
+	/** An edit time {@code seconds} after an hour ago: recent, as the service drops records older than a week. */
+	private static String at(int seconds) {
+		return java.time.Instant.now().minusSeconds(3600).plusSeconds(seconds).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString();
+	}
+
 	private static String edit(String toolUseId, String file, int start, int end, String time) {
 		return """
 				{"session":"s","time":"%s","turn":"t","agent":null,"tool":"Edit","toolUseId":"%s","file":"%s",\
@@ -154,9 +159,9 @@ public class ReviewFindingsPanelTest extends BasePlatformTestCase {
 		String text = "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n";
 		VirtualFile a = myFixture.addFileToProject("a.java", text).getVirtualFile();
 		VirtualFile b = myFixture.addFileToProject("b.java", text).getVirtualFile();
-		String jsonl = edit("t1", "a.java", 8, 9, "2026-11-19T12:00:01Z") + edit("t2", "a.java", 2, 3, "2026-11-19T12:00:02Z")
-				+ edit("t3", "b.java", 5, 5, "2026-11-19T12:00:03Z") + edit("t4", "a.java", 2, 2, "2026-11-19T12:00:04Z")
-				+ edit("t5", "a.java", 4, 4, "2026-11-19T12:00:05Z");
+		String jsonl = edit("t1", "a.java", 8, 9, at(1)) + edit("t2", "a.java", 2, 3, at(2))
+				+ edit("t3", "b.java", 5, 5, at(3)) + edit("t4", "a.java", 2, 2, at(4))
+				+ edit("t5", "a.java", 4, 4, at(5));
 		EditReasonsService reasons = EditReasonsService.getInstance(getProject());
 		try {
 			reasons.snapshotChanged(List.of());
